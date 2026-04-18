@@ -1,0 +1,58 @@
+# Node modules (will be installed in container)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Git
+.git/
+.gitignore
+
+# Documentation (not needed in container)
+*.md
+!README.md
+
+# Development files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+
+# Backup files
+*.bak
+*.backup
+
+# Test files
+test/
+tests/
+*.test.js
+*.spec.js
+
+# Build artifacts (will be built in container)
+dist/
+build/
+out/
+
+# Environment files (use docker-compose env)
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+
+# Old Electron files (not needed)
+main.js
+auth-renderer.js
+monitoring-manager.js
+monitoring-preload.js

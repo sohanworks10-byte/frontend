@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  devyntra-web:
+    build: .
+    container_name: devyntra-web
+    ports:
+      - "3456:3456"
+    environment:
+      - NODE_ENV=production
+      - PORT=3456
+      - DEVYNTRA_BACKEND_URL=${DEVYNTRA_BACKEND_URL:-https://devyntra-global-20260203.onrender.com}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3456/api/config', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    volumes:
+      # Optional: Mount for persistent data
+      - ./data:/app/data
+    networks:
+      - devyntra-network
+
+networks:
+  devyntra-network:
+    driver: bridge

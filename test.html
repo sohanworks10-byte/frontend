@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devyntra - Test Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-card {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status.pass {
+            background: #10b981;
+            color: white;
+        }
+        .status.fail {
+            background: #ef4444;
+            color: white;
+        }
+        h1 {
+            color: #333;
+        }
+        button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #4f46e5;
+        }
+        pre {
+            background: #1f2937;
+            color: #10b981;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Devyntra Web App - System Test</h1>
+    
+    <div class="test-card">
+        <h3>1. Browser Polyfills <span class="status" id="status-polyfills">Testing...</span></h3>
+        <p>Checking if process and Buffer polyfills are loaded...</p>
+        <pre id="result-polyfills">Running tests...</pre>
+    </div>
+
+    <div class="test-card">
+        <h3>2. Supabase Client <span class="status" id="status-supabase">Testing...</span></h3>
+        <p>Checking if Supabase is loaded from CDN...</p>
+        <pre id="result-supabase">Running tests...</pre>
+    </div>
+
+    <div class="test-card">
+        <h3>3. Web API Client <span class="status" id="status-webapi">Testing...</span></h3>
+        <p>Checking if web-api-client.js is loaded...</p>
+        <pre id="result-webapi">Running tests...</pre>
+    </div>
+
+    <div class="test-card">
+        <h3>4. Electron Compatibility <span class="status" id="status-electron">Testing...</span></h3>
+        <p>Checking if Electron compatibility layer works...</p>
+        <pre id="result-electron">Running tests...</pre>
+    </div>
+
+    <div class="test-card">
+        <h3>5. Backend Connection <span class="status" id="status-backend">Testing...</span></h3>
+        <p>Testing connection to backend API...</p>
+        <pre id="result-backend">Running tests...</pre>
+        <button onclick="testBackend()">Test Backend</button>
+    </div>
+
+    <div class="test-card">
+        <h3>Test Summary</h3>
+        <p id="summary">Running tests...</p>
+        <button onclick="location.href='/auth.html'">Go to Auth Page</button>
+        <button onclick="location.href='/index.html'">Go to Dashboard</button>
+    </div>
+
+    <!-- Load dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Polyfill for process
+        if (typeof process === 'undefined') {
+            window.process = {
+                env: {},
+                browser: true,
+                version: '',
+                versions: {},
+                nextTick: function(fn) { setTimeout(fn, 0); },
+                cwd: function() { return '/'; },
+                platform: 'browser'
+            };
+        }
+        if (typeof Buffer === 'undefined') {
+            window.Buffer = {
+                isBuffer: function() { return false; }
+            };
+        }
+    </script>
+    <script src="web-api-client.js"></script>
+
+    <script>
+        function setStatus(id, pass, message) {
+            const statusEl = document.getElementById('status-' + id);
+            const resultEl = document.getElementById('result-' + id);
+            
+            statusEl.className = 'status ' + (pass ? 'pass' : 'fail');
+            statusEl.textContent = pass ? '✓ PASS' : '✗ FAIL';
+            resultEl.textContent = message;
+        }
+
+        // Test 1: Polyfills
+        setTimeout(() => {
+            try {
+                const hasProcess = typeof process !== 'undefined';
+                const hasBuffer = typeof Buffer !== 'undefined';
+                const pass = hasProcess && hasBuffer;
+                
+                setStatus('polyfills', pass, 
+                    `process: ${hasProcess ? '✓' : '✗'}\n` +
+                    `Buffer: ${hasBuffer ? '✓' : '✗'}\n` +
+                    `process.browser: ${process.browser}`
+                );
+            } catch (e) {
+                setStatus('polyfills', false, 'Error: ' + e.message);
+            }
+        }, 100);
+
+        // Test 2: Supabase
+        setTimeout(() => {
+            try {
+                const hasSupabase = typeof window.supabase !== 'undefined';
+                const hasCreateClient = hasSupabase && typeof window.supabase.createClient === 'function';
+                const pass = hasSupabase && hasCreateClient;
+                
+                setStatus('supabase', pass,
+                    `window.supabase: ${hasSupabase ? '✓' : '✗'}\n` +
+                    `createClient: ${hasCreateClient ? '✓' : '✗'}`
+                );
+            } catch (e) {
+                setStatus('supabase', false, 'Error: ' + e.message);
+            }
+        }, 200);
+
+        // Test 3: Web API Client
+        setTimeout(() => {
+            try {
+                const hasWebAPI = typeof window.webAPI !== 'undefined';
+                const hasRequest = hasWebAPI && typeof window.webAPI.request === 'function';
+                const hasRequire = typeof window.require === 'function';
+                const pass = hasWebAPI && hasRequest && hasRequire;
+                
+                setStatus('webapi', pass,
+                    `window.webAPI: ${hasWebAPI ? '✓' : '✗'}\n` +
+                    `webAPI.request: ${hasRequest ? '✓' : '✗'}\n` +
+                    `window.require: ${hasRequire ? '✓' : '✗'}`
+                );
+            } catch (e) {
+                setStatus('webapi', false, 'Error: ' + e.message);
+            }
+        }, 300);
+
+        // Test 4: Electron Compatibility
+        setTimeout(() => {
+            try {
+                const electron = window.require('electron');
+                const hasIpcRenderer = electron && electron.ipcRenderer;
+                const hasShell = electron && electron.shell;
+                const hasInvoke = hasIpcRenderer && typeof electron.ipcRenderer.invoke === 'function';
+                const pass = hasIpcRenderer && hasShell && hasInvoke;
+                
+                setStatus('electron', pass,
+                    `require('electron'): ${electron ? '✓' : '✗'}\n` +
+                    `ipcRenderer: ${hasIpcRenderer ? '✓' : '✗'}\n` +
+                    `shell: ${hasShell ? '✓' : '✗'}\n` +
+                    `ipcRenderer.invoke: ${hasInvoke ? '✓' : '✗'}`
+                );
+            } catch (e) {
+                setStatus('electron', false, 'Error: ' + e.message);
+            }
+        }, 400);
+
+        // Test 5: Backend Connection
+        async function testBackend() {
+            try {
+                setStatus('backend', null, 'Testing connection...');
+                
+                const response = await fetch('/api/config');
+                const data = await response.json();
+                
+                const pass = response.ok && data.backendUrl;
+                
+                setStatus('backend', pass,
+                    `Status: ${response.status}\n` +
+                    `Backend URL: ${data.backendUrl || 'N/A'}\n` +
+                    `Supabase URL: ${data.supabaseUrl || 'N/A'}`
+                );
+            } catch (e) {
+                setStatus('backend', false, 'Error: ' + e.message);
+            }
+        }
+
+        // Auto-test backend after 500ms
+        setTimeout(testBackend, 500);
+
+        // Update summary
+        setTimeout(() => {
+            const statuses = document.querySelectorAll('.status');
+            let passed = 0;
+            let total = 0;
+            
+            statuses.forEach(status => {
+                if (status.textContent.includes('PASS') || status.textContent.includes('FAIL')) {
+                    total++;
+                    if (status.textContent.includes('PASS')) passed++;
+                }
+            });
+            
+            const summary = document.getElementById('summary');
+            const allPassed = passed === total;
+            
+            summary.innerHTML = `
+                <strong>${passed}/${total} tests passed</strong><br>
+                ${allPassed ? 
+                    '✅ All systems operational! Ready to use.' : 
+                    '⚠️ Some tests failed. Check the details above.'}
+            `;
+            summary.style.color = allPassed ? '#10b981' : '#ef4444';
+        }, 1000);
+    </script>
+</body>
+</html>
